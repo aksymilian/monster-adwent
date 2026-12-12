@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Monsterowy Adwent 2026</title>
+  <meta name="description" content="Mobilny świąteczny kalendarz adwentowy na 25 puszek Monster Energy z codziennym losowaniem i zachowaną pamięcią." />
+  <meta name="theme-color" content="#102a1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Monster Adwent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="advent-app">
+  <div class="paper-grain" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="mobile-frame">
+    <!-- Sticky Mobile App Top Bar -->
+    <header class="app-topbar">
+      <div class="topbar-main">
+        <div class="brand-lockup">
+          <div class="brand-kicker">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 1l1.9 5.1L15 8l-5.1 1.9L8 15l-1.9-5.1L1 8l5.1-1.9L8 1z"/>
+            </svg>
+            <span>Grudzień 2026</span>
+          </div>
+          <h1 class="brand-title">Monsterowy Adwent</h1>
+        </div>
+
+        <div class="topbar-controls">
+          <button type="button" id="btn-toggle-order" class="icon-pill" aria-pressed="true" title="Zmień układ okienek">
+            <span id="order-label">Pudełko</span>
+          </button>
+          <button type="button" id="btn-toggle-sound" class="icon-pill" aria-pressed="true" aria-label="Przełącz dźwięk otwierania puszki">
+            <span id="sound-label" style="display:inline-flex;align-items:center;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            </span>
+          </button>
+          <button type="button" id="btn-toggle-snow" class="icon-pill" aria-pressed="true" aria-label="Przełącz padający śnieg">
+            <span>❄</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span id="tally-label" class="progress-caption">11 / 25 • zostało 14</span>
+      </div>
+    </header>
+
+    <!-- Main Mobile Views -->
+    <main class="app-content">
+      <!-- VIEW 1: 25 ADVENT DOORS -->
+      <section id="view-calendar" class="view-pane" aria-label="Okienka kalendarza">
+        <div id="today-callout" class="today-banner" hidden>
+          <div class="today-banner-copy">
+            <div class="today-banner-kicker">Dzisiejsze okienko</div>
+            <div id="today-callout-title" class="today-banner-title">12 grudnia czeka na wylosowanie</div>
+          </div>
+          <button type="button" id="btn-open-today" class="today-draw-btn">Losuj dziś</button>
+        </div>
+
+        <div id="doors-grid" class="doors-grid" role="list" aria-label="25 okienek adwentowych"></div>
+      </section>
+
+      <!-- VIEW 2: FRIDGE POOL & CHRONOLOGICAL HISTORY -->
+      <section id="view-fridge" class="view-pane" aria-label="Stan lodówki i lista dni" hidden>
+        <div class="mobile-section">
+          <div class="section-head">
+            <h2 class="section-title">Zostały w lodówce</h2>
+            <span id="remaining-pill-count" class="count-pill">14 szt.</span>
+          </div>
+          <p class="section-sub">Pula puszek czekających na wylosowanie w kolejnych okienkach.</p>
+          <div id="remaining-shelf" class="can-grid-2col"></div>
+        </div>
+
+        <div class="mobile-section">
+          <div class="section-head">
+            <h2 class="section-title">Wylosowane dzień po dniu</h2>
+            <span id="opened-pill-count" class="count-pill">11 szt.</span>
+          </div>
+          <p class="section-sub">Gotowa ściągawka do Twojego arkusza Google Sheets.</p>
+          <div style="margin-bottom: 10px;">
+            <button type="button" id="btn-copy-sheets" class="app-btn primary-crimson" style="width: 100%;">
+              Skopiuj listę dni (do Google Sheets)
+            </button>
+          </div>
+          <div id="opened-history" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MEMORY & MOBILE PWA SETTINGS -->
+      <section id="view-memory" class="view-pane" aria-label="Pamięć i ustawienia" hidden>
+        <div class="mobile-section">
+          <div class="section-head">
+            <h2 class="section-title">Pamięć w telefonie</h2>
+          </div>
+          <div class="status-banner">
+            <span class="dot-online" aria-hidden="true"></span>
+            <span id="storage-health-text">Pamięć aktywna (localStorage + IndexedDB). Dni 1–11 zapisane na stałe.</span>
+          </div>
+
+          <div class="action-stack">
+            <button type="button" id="btn-copy-code" class="app-btn" style="flex:1;">Skopiuj kod zapisu</button>
+            <button type="button" id="btn-export-json" class="app-btn" style="flex:1;">Pobierz .json</button>
+            <label class="app-btn" for="input-import-json" style="flex:1;">
+              Wczytaj .json
+              <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+            </label>
+          </div>
+
+          <div class="code-row">
+            <input type="text" id="input-restore-code" placeholder="Wklej kod zapisu (MA26-...)..." aria-label="Kod zapisu" />
+            <button type="button" id="btn-apply-code" class="app-btn">Wczytaj</button>
+          </div>
+
+          <label class="switch-row" for="chk-free-order">
+            <span>Otwieraj przyszłe okienka bez pytania</span>
+            <input type="checkbox" id="chk-free-order" />
+          </label>
+
+          <div style="margin-top: 12px; display:flex; flex-direction:column; gap:8px;">
+            <button type="button" id="btn-install-pwa" class="app-btn primary-crimson" hidden>
+              Zainstaluj jako aplikację na telefonie
+            </button>
+            <button type="button" id="btn-reset-to-day12" class="app-btn soft-danger">
+              Cofnij do dnia 12 (zachowaj dni 1–11)
+            </button>
+          </div>
+        </div>
+
+        <div class="mobile-section">
+          <div class="section-head">
+            <h2 class="section-title">Dodanie ikony na pulpit telefonu</h2>
+          </div>
+          <p class="section-sub" style="margin-bottom:6px;">
+            <strong>Android (Chrome):</strong> menu <strong>⋮</strong> → <em>Dodaj do ekranu głównego / Zainstaluj aplikację</em>.
+          </p>
+          <p class="section-sub" style="margin-bottom:0;">
+            <strong>iPhone (Safari):</strong> ikona <strong>Udostępnij</strong> → <em>Dodaj do ekranu początkowego</em>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Thumb-Zone Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Nawigacja dolna">
+      <button type="button" class="nav-item is-active" id="nav-btn-calendar" data-view="calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span>Kalendarz</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-btn-fridge" data-view="fridge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 6v2M9 13v3"/>
+        </svg>
+        <span>Lodówka (<span id="nav-fridge-count">14</span>)</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-btn-memory" data-view="memory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+        </svg>
+        <span>Pamięć</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MOBILE BOTTOM SHEET: DRAWN CAN DETAILS (Zero Rating Clutter!) -->
+  <div id="can-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-drink-title" hidden>
+    <div class="bottom-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+
+      <div class="sheet-top-meta">
+        <div class="sheet-badges">
+          <span id="sheet-day-badge" class="badge-day">12 Grudnia</span>
+          <span id="sheet-series-badge" class="badge-series">Ultra • Zero Cukru</span>
+        </div>
+      </div>
+
+      <div class="sheet-hero">
+        <div id="sheet-can-stage" class="sheet-can-stage" aria-hidden="true"></div>
+        <div class="sheet-can-copy">
+          <h3 id="sheet-drink-title" class="sheet-can-title">Monster Energy</h3>
+          <span id="sheet-flavor-pill" class="sheet-flavor-pill">Profil smakowy</span>
+          <p id="sheet-drink-blurb" class="sheet-can-blurb"></p>
+        </div>
+      </div>
+
+      <div id="sheet-actions-wrap">
+        <div class="sheet-footer-btns">
+          <button type="button" id="btn-toggle-swap" class="sheet-btn-sub">Podmień / Przelosuj</button>
+          <button type="button" id="btn-close-sheet" class="sheet-btn-main">Gotowe</button>
+        </div>
+
+        <div id="swap-drawer" class="swap-drawer" hidden>
+          <div style="font-size:0.76rem; font-weight:700; color:#3d342b;">Wziąłeś inną puszkę z lodówki?</div>
+          <div class="swap-row">
+            <button type="button" id="btn-reroll-door" class="swap-mini-btn">Losuj inną</button>
+            <select id="select-manual-swap" class="swap-select" aria-label="Wybierz puszkę z lodówki"></select>
+            <button type="button" id="btn-apply-swap" class="swap-mini-btn dark">Zapisz</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EARLY FUTURE DOOR CONFIRMATION BOTTOM SHEET -->
+  <div id="confirm-modal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="bottom-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <h3 id="confirm-title" class="sheet-can-title" style="margin-bottom:6px;">Otworzyć okienko wcześniej?</h3>
+      <p id="confirm-copy" class="sheet-can-blurb" style="font-size:0.85rem;"></p>
+      <label style="display:flex; align-items:center; gap:8px; margin:12px 0 14px; font-size:0.8rem; color:#2b231c; cursor:pointer;">
+        <input type="checkbox" id="chk-confirm-remember" style="width:17px; height:17px; accent-color:#9e2124;" />
+        Otwieraj kolejne okienka w dowolnej kolejności bez pytania
+      </label>
+      <div class="sheet-footer-btns">
+        <button type="button" id="btn-confirm-cancel" class="sheet-btn-sub" style="flex:1;">Zostaw</button>
+        <button type="button" id="btn-confirm-open" class="sheet-btn-main" style="flex:1; background:#9e2124;">Zerwij i losuj</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1181 @@
+/* ==========================================================================
+   MONSTEROWY ADWENT 2026 — Native Mobile Christmas PWA Stylesheet
+   Palette: Noble Fir Spruce, Cranberry Velvet, Champagne Gold, Warm Kraft & Cream
+   ========================================================================== */
+
+body.advent-app {
+  --bg-outer: #091812;
+  --spruce-base: #122e22;
+  --spruce-card: #183c2c;
+  --spruce-light: #204d39;
+  --spruce- pine-alt: #153628;
+
+  --cranberry: #9e2124;
+  --cranberry-bright: #c22d31;
+  --cranberry-deep: #6e1417;
+  --cranberry-door: #6d1b1e;
+
+  --gold: #dfa94b;
+  --gold-bright: #f4d48c;
+  --gold-line: rgba(223, 169, 75, 0.38);
+  --gold-soft: rgba(223, 169, 75, 0.18);
+
+  --kraft-recess-center: #4a3423;
+  --kraft-recess-edge: #1e140e;
+  --kraft-shelf: #362417;
+
+  --cream: #faf3e6;
+  --cream-soft: #e3d6c1;
+  --cream-muted: #b0a28c;
+
+  --sheet-bg: #f6ede0;
+  --sheet-card: #eadcc6;
+  --ink: #1e1915;
+  --ink-muted: #5a4f42;
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-outer);
+  background-image:
+    radial-gradient(circle at 50% 0%, #1c4432 0%, #0d231a 58%, #08150f 100%);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+  touch-action: manipulation;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: #091812;
+}
+
+/* Subtle tactile cardstock grain */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Phone-first mobile frame (full screen on phones, sleek centered mobile app on desktop) */
+.mobile-frame {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 460px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #173a2b 0%, #112b20 50%, #0e231a 100%);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+}
+
+@media (min-width: 500px) {
+  .mobile-frame {
+    border-left: 1px solid var(--gold-soft);
+    border-right: 1px solid var(--gold-soft);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.65);
+  }
+}
+
+/* ==========================================================================
+   STICKY MOBILE TOP APP BAR
+   ========================================================================== */
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  background: linear-gradient(180deg, rgba(16, 42, 31, 0.97) 0%, rgba(16, 42, 31, 0.92) 100%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--gold-soft);
+}
+
+/* Festive red-white-gold candy stripe accent along very top edge */
+.app-topbar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--cranberry-bright) 0px,
+    var(--cranberry-bright) 14px,
+    var(--gold-bright) 14px,
+    var(--gold-bright) 20px,
+    #255941 20px,
+    #255941 34px
+  );
+}
+
+.topbar-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-lockup {
+  min-width: 0;
+}
+
+.brand-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.brand-title {
+  margin: 1px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.26rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cream);
+  letter-spacing: 0.01em;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-pill {
+  appearance: none;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-line);
+  background: rgba(9, 24, 18, 0.55);
+  color: var(--cream-soft);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.icon-pill:active {
+  transform: scale(0.94);
+}
+
+.icon-pill[aria-pressed="true"] {
+  background: rgba(223, 169, 75, 0.2);
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}
+
+/* Festive Progress Bar Strip */
+.progress-row {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 7px;
+  background: rgba(7, 18, 13, 0.75);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(223, 169, 75, 0.22);
+}
+
+.progress-fill {
+  height: 100%;
+  width: 44%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cranberry-bright), var(--gold));
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progress-caption {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--cream-soft);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   VIEW CONTENT AREA
+   ========================================================================== */
+
+.app-content {
+  flex: 1;
+  padding: 12px 12px 16px;
+}
+
+.view-pane[hidden] {
+  display: none;
+}
+
+/* Today's Quick-Draw Banner Card */
+.today-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cranberry) 0%, var(--cranberry-deep) 100%);
+  border: 1px solid rgba(244, 212, 140, 0.55);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.today-banner[hidden] {
+  display: none;
+}
+
+.today-banner-copy {
+  min-width: 0;
+}
+
+.today-banner-kicker {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+}
+
+.today-banner-title {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-top: 1px;
+}
+
+.today-draw-btn {
+  appearance: none;
+  flex-shrink: 0;
+  background: var(--gold-bright);
+  color: #1f160c;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.12s ease;
+}
+
+.today-draw-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   25 PERFORATED HOLIDAY ADVENT WINDOWS (3-Column Mobile Thumb Grid)
+   24 doors = 8 full rows of 3 + Door 25 (span 3) = 9 full rows, ZERO gaps!
+   ========================================================================== */
+
+.doors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  perspective: 1000px;
+}
+
+.door-cell {
+  position: relative;
+  min-height: 144px;
+  border-radius: 12px;
+  user-select: none;
+  transform-style: preserve-3d;
+}
+
+.door-cell.is-finale {
+  grid-column: 1 / -1;
+  min-height: 122px;
+}
+
+/* Warm illuminated kraft-cardboard inner alcove so BOTH black AND white cans pop! */
+.door-cubby {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  appearance: none;
+  border-radius: 12px;
+  border: 1px solid rgba(223, 169, 75, 0.34);
+  background:
+    radial-gradient(circle at 50% 44%, var(--kraft-recess-center) 0%, var(--kraft-recess-edge) 84%),
+    linear-gradient(180deg, #21160f 0%, var(--kraft-shelf) 100%);
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.72);
+  padding: 7px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  color: var(--cream);
+  font-family: inherit;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Little cardboard shelf ledge under the can */
+.door-cubby::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 36px;
+  height: 2px;
+  background: rgba(244, 212, 140, 0.14);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.door-cell.is-finale .door-cubby {
+  flex-direction: row;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 16px;
+  text-align: left;
+}
+
+.door-cell.is-finale .door-cubby::after {
+  display: none;
+}
+
+.cubby-day-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  background: rgba(15, 38, 28, 0.92);
+  color: var(--gold-bright);
+  border: 1px solid rgba(223, 169, 75, 0.42);
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.cubby-can-art {
+  width: 46px;
+  height: 78px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.65));
+  z-index: 1;
+  transition: transform 0.18s ease;
+}
+
+.door-cell.is-finale .cubby-can-art {
+  margin-top: 0;
+  width: 54px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.door-cubby:active .cubby-can-art {
+  transform: scale(0.95);
+}
+
+.cubby-drink-label {
+  font-size: 0.68rem;
+  line-height: 1.13;
+  font-weight: 700;
+  color: var(--cream);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  width: 100%;
+  margin-top: 3px;
+  z-index: 1;
+}
+
+.door-cell.is-finale .cubby-drink-label {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  max-width: 220px;
+}
+
+/* Closed Perforated Cardboard Flap with Festive Spruce & Cranberry Alternating Tones */
+.door-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 10px 6px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(45, 106, 79, 0.55), transparent 72%),
+    linear-gradient(165deg, #1d4734 0%, #133023 100%);
+  border-top: 1.5px dashed rgba(244, 212, 140, 0.58);
+  border-right: 1.5px dashed rgba(244, 212, 140, 0.58);
+  border-bottom: 1.5px dashed rgba(244, 212, 140, 0.58);
+  border-left: 2px solid rgba(244, 212, 140, 0.28);
+  color: var(--cream);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  backface-visibility: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.6s cubic-bezier(0.24, 1.04, 0.38, 1),
+    opacity 0.42s ease;
+}
+
+/* Festive Cranberry accent doors on select numbers for authentic holiday calendar charm */
+.door-cell.is-berry-tone .door-flap {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(194, 45, 49, 0.42), transparent 72%),
+    linear-gradient(165deg, #6e1c20 0%, #461114 100%);
+}
+
+/* Thumb punch-out notch on right edge */
+.door-flap::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 18px;
+  border-radius: 18px 0 0 18px;
+  background: #140d09;
+  border-left: 1.5px dashed rgba(244, 212, 140, 0.58);
+  border-top: 1.5px dashed rgba(244, 212, 140, 0.58);
+  border-bottom: 1.5px dashed rgba(244, 212, 140, 0.58);
+}
+
+.door-flap:active {
+  transform: rotateY(-16deg);
+}
+
+.door-cell.is-wigilia .door-flap {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(223, 169, 75, 0.32), transparent 70%),
+    linear-gradient(165deg, #871f23 0%, #4a1215 100%);
+  border-top-color: var(--gold-bright);
+  border-right-color: var(--gold-bright);
+  border-bottom-color: var(--gold-bright);
+}
+
+.door-cell.is-finale .door-flap {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(244, 212, 140, 0.28), transparent 70%),
+    linear-gradient(135deg, #982125 0%, #5e1316 55%, #193c2c 100%);
+  border-top: 1.5px dashed var(--gold-bright);
+  border-right: 1.5px dashed var(--gold-bright);
+  border-bottom: 1.5px dashed var(--gold-bright);
+  flex-direction: row;
+  gap: 14px;
+}
+
+.door-cell.is-today .door-flap {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(244, 212, 140, 0.35), transparent 72%),
+    linear-gradient(165deg, #9c2226 0%, #5c1417 100%);
+  border-top-color: var(--gold-bright);
+  border-right-color: var(--gold-bright);
+  border-bottom-color: var(--gold-bright);
+  animation: todayGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes todayGlow {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(244, 212, 140, 0.25);
+  }
+  50% {
+    box-shadow: 0 6px 20px rgba(223, 169, 75, 0.42), inset 0 0 16px rgba(244, 212, 140, 0.28);
+  }
+}
+
+.today-tag {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  background: var(--gold-bright);
+  color: #24170a;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+
+.flap-motif {
+  color: var(--gold-bright);
+  opacity: 0.88;
+  display: flex;
+}
+
+.flap-numeral {
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cream);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.door-cell.is-finale .flap-numeral {
+  font-size: 2.35rem;
+  color: var(--gold-bright);
+}
+
+.flap-sub {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  opacity: 0.9;
+}
+
+.door-cell.is-open .door-flap {
+  transform: rotateY(-115deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Torn cardboard perforation stub on left hinge of opened doors */
+.door-cell.is-open::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 4px;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(244, 212, 140, 0.5) 0px,
+    rgba(244, 212, 140, 0.5) 4px,
+    transparent 4px,
+    transparent 7px
+  );
+  border-radius: 3px 0 0 3px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.door-cell.just-drawn .cubby-can-art {
+  animation: canPopIn 0.55s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+@keyframes canPopIn {
+  0% { transform: scale(0.45) translateY(20px); opacity: 0; }
+  65% { transform: scale(1.08) translateY(-3px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   FRIDGE & MEMORY MOBILE CARDS
+   ========================================================================== */
+
+.mobile-section {
+  background: rgba(9, 24, 18, 0.52);
+  border: 1px solid var(--gold-soft);
+  border-radius: 16px;
+  padding: 14px 12px;
+  margin-bottom: 12px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--gold-bright);
+}
+
+.count-pill {
+  background: rgba(223, 169, 75, 0.18);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-bright);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.section-sub {
+  margin: 0 0 12px;
+  font-size: 0.79rem;
+  line-height: 1.38;
+  color: var(--cream-soft);
+}
+
+.can-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.can-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: rgba(24, 60, 44, 0.65);
+  border: 1px solid rgba(223, 169, 75, 0.18);
+  color: var(--cream);
+  font-family: inherit;
+  text-align: left;
+}
+
+.can-tile.is-tap {
+  cursor: pointer;
+}
+
+.can-tile.is-tap:active {
+  transform: scale(0.98);
+  background: rgba(32, 77, 57, 0.9);
+}
+
+.can-tile-art {
+  width: 28px;
+  height: 48px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+.can-tile-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.can-tile-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cream);
+}
+
+.can-tile-meta {
+  font-size: 0.68rem;
+  color: var(--gold-bright);
+  margin-top: 2px;
+}
+
+/* History chronological rows for easy Sheets lookup */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.history-row {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(24, 60, 44, 0.65);
+  border: 1px solid rgba(223, 169, 75, 0.18);
+  color: var(--cream);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-row:active {
+  transform: scale(0.985);
+}
+
+.history-day-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(158, 33, 36, 0.85);
+  border: 1px solid rgba(244, 212, 140, 0.45);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Action buttons inside Memory & Sheets export */
+.action-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-btn {
+  appearance: none;
+  background: var(--spruce-light);
+  color: var(--cream);
+  border: 1px solid var(--gold-line);
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.app-btn:active {
+  transform: scale(0.97);
+}
+
+.app-btn.primary-crimson {
+  background: linear-gradient(180deg, var(--cranberry-bright), var(--cranberry-deep));
+  border-color: rgba(244, 212, 140, 0.55);
+}
+
+.app-btn.soft-danger {
+  background: rgba(110, 20, 23, 0.45);
+  border-color: rgba(220, 80, 80, 0.5);
+  color: #ffd4d4;
+}
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: rgba(16, 48, 34, 0.9);
+  border: 1px solid rgba(116, 224, 46, 0.35);
+  font-size: 0.77rem;
+  line-height: 1.35;
+  margin-bottom: 11px;
+}
+
+.dot-online {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #72e02c;
+  flex-shrink: 0;
+}
+
+.code-row {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.code-row input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(6, 16, 12, 0.85);
+  border: 1px solid var(--gold-line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  color: var(--cream);
+  font-size: 0.78rem;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--gold-soft);
+  margin-top: 12px;
+  font-size: 0.81rem;
+  color: var(--cream-soft);
+}
+
+.switch-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cranberry-bright);
+}
+
+/* ==========================================================================
+   FIXED THUMB-ZONE MOBILE BOTTOM NAVIGATION BAR
+   ========================================================================== */
+
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 460px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 7px 10px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  background: rgba(11, 29, 21, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--gold-line);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.nav-item {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  padding: 6px 4px;
+  color: var(--cream-muted);
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-item svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-item.is-active {
+  color: var(--gold-bright);
+  background: rgba(158, 33, 36, 0.42);
+}
+
+/* ==========================================================================
+   MOBILE BOTTOM SHEET (CAN REVEAL & DETAILS — ZERO RATING CLUTTER!)
+   ========================================================================== */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 11, 8, 0.78);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.16s ease;
+}
+
+.sheet-backdrop[hidden] {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.bottom-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: var(--sheet-bg);
+  color: var(--ink);
+  border-radius: 22px 22px 0 0;
+  border-top: 2px solid #dccab0;
+  padding: 12px 18px calc(env(safe-area-inset-bottom, 14px) + 18px);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+  animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(48px); opacity: 0.5; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.sheet-grabber {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  margin: 0 auto 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--cranberry) 0px,
+    var(--cranberry) 6px,
+    #fffaf0 6px,
+    #fffaf0 12px
+  );
+}
+
+.sheet-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sheet-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge-day {
+  background: var(--cranberry);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+
+.badge-series {
+  background: rgba(18, 46, 34, 0.12);
+  border: 1px solid rgba(18, 46, 34, 0.24);
+  color: #143526;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 7px;
+}
+
+.sheet-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--sheet-card);
+  border: 1px dashed rgba(30, 25, 21, 0.22);
+  margin-bottom: 14px;
+}
+
+.sheet-can-stage {
+  width: 84px;
+  height: 142px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.32));
+}
+
+.sheet-can-stage.is-rolling {
+  animation: rattleCan 0.14s ease-in-out infinite alternate;
+}
+
+@keyframes rattleCan {
+  from { transform: rotate(-4deg) scale(0.97); }
+  to { transform: rotate(4deg) scale(1.03); }
+}
+
+.sheet-can-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.sheet-can-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  line-height: 1.16;
+  color: var(--ink);
+}
+
+.sheet-flavor-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(30, 25, 21, 0.14);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #2b231c;
+  margin-bottom: 7px;
+}
+
+.sheet-can-blurb {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.38;
+  color: var(--ink-muted);
+}
+
+.sheet-footer-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.sheet-btn-main {
+  flex: 1;
+  appearance: none;
+  background: var(--spruce-base);
+  color: var(--cream);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sheet-btn-sub {
+  appearance: none;
+  background: rgba(30, 25, 21, 0.08);
+  color: var(--ink);
+  border: 1px solid rgba(30, 25, 21, 0.18);
+  border-radius: 12px;
+  padding: 12px 12px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.swap-drawer {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(30, 25, 21, 0.2);
+}
+
+.swap-drawer[hidden] {
+  display: none;
+}
+
+.swap-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.swap-select {
+  flex: 1;
+  min-width: 165px;
+  background: #fbf6ec;
+  color: var(--ink);
+  border: 1px solid rgba(30, 25, 21, 0.25);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-family: inherit;
+  font-size: 0.79rem;
+}
+
+.swap-mini-btn {
+  appearance: none;
+  background: var(--cranberry);
+  color: var(--cream);
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.swap-mini-btn.dark {
+  background: var(--spruce-base);
+}
+
+/* Toast */
+.toast-msg {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  transform: translateX(-50%) translateY(16px);
+  background: #102a1f;
+  color: var(--cream);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
+}
+
+.toast-msg.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.spark-burst {
+  position: fixed;
+  pointer-events: none;
+  z-index: 80;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
